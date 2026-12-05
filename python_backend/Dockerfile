@@ -88,16 +88,16 @@ USER app
 # The tar.gz contains: checkpoint, model.data-00000-of-00001, model.index, model.meta
 RUN mkdir -p /home/app/.cache/spleeter/pretrained_models/5stems && \
     cd /home/app/.cache/spleeter/pretrained_models/5stems && \
-    echo "⬇️  Downloading Spleeter 5-stems model..." && \
+    echo "Downloading Spleeter 5-stems model..." && \
     curl -L -o 5stems.tar.gz https://github.com/deezer/spleeter/releases/download/v1.4.0/5stems.tar.gz && \
-    echo "📦 Extracting model files..." && \
+    echo "Extracting model files..." && \
     tar -xzf 5stems.tar.gz && \
     rm 5stems.tar.gz && \
-    echo "✅ Spleeter 5-stems model downloaded and extracted successfully" && \
-    echo "📁 Model files in /home/app/.cache/spleeter/pretrained_models/5stems/:" && \
+    echo "Spleeter 5-stems model downloaded and extracted successfully" && \
+    echo "Model files in /home/app/.cache/spleeter/pretrained_models/5stems/:" && \
     ls -la /home/app/.cache/spleeter/pretrained_models/5stems/ && \
-    echo "🔍 Verifying checkpoint file exists:" && \
-    test -f /home/app/.cache/spleeter/pretrained_models/5stems/checkpoint && echo "✅ checkpoint file found" || echo "❌ checkpoint file NOT found"
+    echo "ðŸ” Verifying checkpoint file exists:" && \
+    test -f /home/app/.cache/spleeter/pretrained_models/5stems/checkpoint && echo "âœ… checkpoint file found" || echo "âŒ checkpoint file NOT found"
 
 # Expose port
 EXPOSE 8080
@@ -113,4 +113,4 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
 # Run the application with optimized settings for ML processing
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "600", "--worker-class", "sync", "--max-requests", "1000", "--max-requests-jitter", "100", "--preload", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--timeout", "600", "--worker-class", "sync", "--max-requests", "1000", "--max-requests-jitter", "100", "--preload", "app:app"]
