@@ -9,6 +9,7 @@ from typing import Tuple, Optional, Dict, Any
 from flask import request
 from werkzeug.datastructures import FileStorage
 from utils.chord_mappings import get_supported_chord_dicts, get_default_chord_dict
+from utils.offload_storage import is_allowed_offload_url
 
 
 def validate_chord_recognition_request() -> Tuple[bool, Optional[str], Optional[FileStorage], Dict[str, Any]]:
@@ -90,14 +91,13 @@ def validate_firebase_chord_recognition_request() -> Tuple[bool, Optional[str], 
         - Optional[str]: Error message if validation failed
         - Dict[str, Any]: Validated parameters
     """
-    # Check for Firebase URL
+    # Keep the legacy form field name while accepting Firebase and signed R2 URLs.
     firebase_url = request.form.get('firebase_url')
     if not firebase_url:
-        return False, "No Firebase URL provided", {}
+        return False, "No remote storage URL provided", {}
 
-    # Validate Firebase URL
-    if 'firebasestorage.googleapis.com' not in firebase_url and 'storage.googleapis.com' not in firebase_url:
-        return False, "Invalid Firebase Storage URL", {}
+    if not is_allowed_offload_url(firebase_url):
+        return False, "Invalid or unauthorized remote storage URL", {}
 
     # Validate detector parameter
     detector = request.form.get('detector', 'auto').lower()

@@ -33,6 +33,7 @@ const connectSrcValues = Array.from(new Set([
   'https://unpkg.com',
   'https://*.vocalremover.org',
   'https://*.workers.dev',
+  'https://*.r2.cloudflarestorage.com',
   'https://dltkk.to',
 ]));
 
@@ -103,6 +104,7 @@ const nextConfig = {
 
   // Experimental features
   experimental: {
+    cpus: 2,
     optimizePackageImports: [
       'firebase',
       '@firebase/app',

@@ -141,8 +141,9 @@ async function deleteFirebaseStorageUrl(url: string): Promise<{ success: boolean
 
 export interface OffloadDeletionResult {
   success: boolean;
-  provider: 'firebase';
+  provider: 'firebase' | 'r2';
   alreadyDeleted?: boolean;
+  retainedForLifecycle?: boolean;
 }
 
 /**
@@ -151,8 +152,14 @@ export interface OffloadDeletionResult {
 export async function deleteOffloadUrl(url: string): Promise<OffloadDeletionResult> {
   const provider = getOffloadStorageProvider(url);
 
-  if (!provider || provider !== 'firebase') {
+  if (!provider) {
     throw new Error('Unsupported storage URL provider');
+  }
+
+  // R2 temporary objects are intentionally retained for re-analysis.
+  // Cloudflare R2 Lifecycle expires the temp/ prefix after one day.
+  if (provider === 'r2') {
+    return { success: true, provider: 'r2', retainedForLifecycle: true };
   }
 
   const firebaseResult = await deleteFirebaseStorageUrl(url);

@@ -18,7 +18,7 @@ from .validators import (
     validate_file_size
 )
 from services.audio.tempfiles import temporary_file
-from utils.logging import log_info, log_error, log_debug
+from utils.logging import log_info, log_error, log_debug, log_warning
 
 # Create blueprint
 beats_bp = Blueprint('beats', __name__)
@@ -28,12 +28,26 @@ config = get_config()
 
 
 def _download_remote_audio_to_temp_path(file_url: str, temp_path: str, timeout_seconds: int = 300) -> None:
-    """Stream a remote audio file into a temporary path."""
+    """Stream a trusted remote audio file, enforcing the 50 MB offload limit."""
+    max_bytes = 50 * 1024 * 1024
     with requests.get(file_url, stream=True, timeout=(30, timeout_seconds)) as response:
         response.raise_for_status()
+        content_length = response.headers.get("Content-Length")
+        if content_length:
+            try:
+                declared_bytes = int(content_length)
+            except ValueError:
+                log_warning(f"Ignoring malformed Content-Length header: {content_length!r}")
+            else:
+                if declared_bytes > max_bytes:
+                    raise ValueError("Remote audio exceeds the 50 MB limit.")
+        downloaded = 0
         with open(temp_path, 'wb') as file_handle:
             for chunk in response.iter_content(chunk_size=1024 * 1024):
                 if chunk:
+                    downloaded += len(chunk)
+                    if downloaded > max_bytes:
+                        raise ValueError("Remote audio exceeds the 50 MB limit.")
                     file_handle.write(chunk)
 
 
@@ -169,6 +183,14 @@ def detect_beats_firebase():
                 "success": False,
                 "error": f"Failed to download file from Firebase: {str(e)}"
             }), 400
+
+    except ValueError as e:
+        error_msg = str(e) or "Remote audio exceeds the 50 MB limit."
+        log_error(error_msg)
+        return jsonify({
+            "success": False,
+            "error": error_msg
+        }), 413
 
     except Exception as e:
         log_error(f"Unexpected error in detect_beats_firebase: {e}")

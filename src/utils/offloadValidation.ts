@@ -10,7 +10,7 @@ const ALLOWED_FIREBASE_STORAGE_HOSTS = [
   'storage.googleapis.com',
 ] as const;
 
-export type OffloadStorageProvider = 'firebase';
+export type OffloadStorageProvider = 'firebase' | 'r2';
 
 function hostMatchesAllowlist(hostname: string, allowlist: readonly string[]): boolean {
   return allowlist.some(
@@ -21,6 +21,12 @@ function hostMatchesAllowlist(hostname: string, allowlist: readonly string[]): b
 function detectProviderFromHostname(hostname: string): OffloadStorageProvider | null {
   if (hostMatchesAllowlist(hostname, ALLOWED_FIREBASE_STORAGE_HOSTS)) {
     return 'firebase';
+  }
+
+  const accountId = process.env.R2_ACCOUNT_ID?.trim();
+  const expectedR2Host = accountId ? `${accountId}.r2.cloudflarestorage.com` : null;
+  if (expectedR2Host && hostname === expectedR2Host) {
+    return 'r2';
   }
 
   return null;
@@ -48,8 +54,18 @@ export function validateOffloadUrl(url: unknown): string {
     throw new Error('Invalid storage URL format');
   }
 
-  if (!detectProviderFromHostname(parsed.hostname)) {
+  const provider = detectProviderFromHostname(parsed.hostname);
+  if (!provider) {
     throw new Error('Invalid storage URL format');
+  }
+
+  if (provider === 'r2') {
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    const expectedBucket = process.env.R2_BUCKET?.trim();
+    const hasSignature = parsed.searchParams.has('X-Amz-Signature');
+    if (!expectedBucket || segments[0] !== expectedBucket || !hasSignature) {
+      throw new Error('Invalid or unsigned R2 storage URL');
+    }
   }
 
   return url;

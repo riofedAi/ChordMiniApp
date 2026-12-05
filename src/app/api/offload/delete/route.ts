@@ -30,12 +30,14 @@ export async function POST(request: NextRequest) {
     console.log(`🗑️ Deleting offload file: ${url.substring(0, 100)}...`);
     const deletion = await deleteOffloadUrl(url);
 
-    console.log(`✅ Offload file deleted successfully (provider=${deletion.provider}, alreadyDeleted=${deletion.alreadyDeleted === true})`);
+    const retainedForLifecycle = deletion.retainedForLifecycle === true;
+    console.log(`✅ Offload file cleanup done (provider=${deletion.provider}, alreadyDeleted=${deletion.alreadyDeleted === true}, retainedForLifecycle=${retainedForLifecycle})`);
 
     return NextResponse.json({
       success: true,
       provider: deletion.provider,
       alreadyDeleted: deletion.alreadyDeleted === true,
+      retainedForLifecycle,
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);

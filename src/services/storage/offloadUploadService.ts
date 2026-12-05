@@ -1,5 +1,5 @@
 /**
- * Firebase Offload Upload Service
+ * Temporary audio offload service (Cloudflare R2 primary, Firebase compatible).
  *
  * Handles large-file offloading to Firebase Storage so requests avoid the
  * serverless multipart body limit.
@@ -18,7 +18,7 @@ export interface OffloadUploadResult {
 }
 
 class OffloadUploadService {
-  private readonly FIREBASE_OFFLOAD_PREFIX = 'temp';
+  private readonly MAX_OFFLOAD_BYTES = 50 * 1024 * 1024;
 
   /**
    * Check if we are running in localhost development mode.
@@ -34,21 +34,13 @@ class OffloadUploadService {
     return typeof window === 'undefined';
   }
 
-  private isFirebaseConfigured(): boolean {
-    if (typeof window !== 'undefined') {
-      return true;
-    }
-
-    return !!(
-      typeof process !== 'undefined'
-      && process.env
-      && (process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || process.env.FIREBASE_STORAGE_BUCKET)
-    );
-  }
-
   /**
    * Production should always offload in browser contexts.
    * Local development stays on direct multipart uploads.
+   *
+   * Offload uploads go to Cloudflare R2 through the signed-URL API and do not
+   * depend on the Firebase Storage configuration, which remains the
+   * compatibility provider for previously uploaded files only.
    */
   shouldUseOffloadUpload(fileSize?: number): boolean {
     if (this.isLocalhostDevelopment()) {
@@ -61,22 +53,18 @@ class OffloadUploadService {
       return false;
     }
 
-    const isConfigured = this.isFirebaseConfigured();
-
-    if (!isConfigured) {
-      console.warn(
-        `⚠️ Firebase offload is unavailable for production audio analysis${typeof fileSize === 'number' ? ` (file=${this.getFileSizeString(fileSize)})` : ''}`,
-      );
+    if (typeof fileSize === 'number') {
+      console.debug(`Offload upload selected for ${this.getFileSizeString(fileSize)} file (R2 provider)`);
     }
 
-    return isConfigured;
+    return true;
   }
 
   /**
-   * Check whether Firebase offload upload is available.
+   * Check whether the offload upload path is available.
    */
   isOffloadUploadAvailable(): boolean {
-    return this.isFirebaseConfigured();
+    return !this.isServerSide();
   }
 
   /**
@@ -146,69 +134,47 @@ class OffloadUploadService {
     }
   }
 
-  private async uploadToFirebase(audioFile: File): Promise<string> {
-    try {
-      if (audioFile.size > 100 * 1024 * 1024) {
-        throw new Error(`File too large for Firebase offload (${this.getFileSizeString(audioFile.size)}). Maximum allowed size is 100MB.`);
-      }
-
-      const {
-        getDownloadURL,
-        ref,
-        uploadBytesResumable,
-      } = await import('firebase/storage');
-      const { getStorageInstance, ensureAuthReady } = await import('@/config/firebase');
-
-      // Best effort auth warmup: this avoids first-request races on projects
-      // whose rules require auth for temp writes.
-      const authReady = await ensureAuthReady(15000).catch(() => false);
-      if (!authReady) {
-        console.warn('⚠️ Firebase auth was not ready before offload upload; continuing with current rules.');
-      }
-
-      const storage = await getStorageInstance();
-
-      const timestamp = Date.now();
-      const sanitizedName = audioFile.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-      const storagePath = `${this.FIREBASE_OFFLOAD_PREFIX}/${timestamp}-${sanitizedName}`;
-      const storageRef = ref(storage, storagePath);
-
-      const uploadTask = uploadBytesResumable(storageRef, audioFile, {
-        contentType: audioFile.type || 'audio/mpeg',
-        customMetadata: {
-          offload: 'true',
-          cleanup: 'auto',
-          uploadedAt: new Date().toISOString(),
-        },
-      });
-
-      const snapshot = await new Promise<{ ref: Parameters<typeof getDownloadURL>[0] }>((resolve, reject) => {
-        uploadTask.on('state_changed', undefined, reject, () => resolve(uploadTask.snapshot));
-      });
-
-      return getDownloadURL(snapshot.ref);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      const isPermissionError =
-        errorMessage.includes('storage/unauthorized')
-        || errorMessage.includes('permission')
-        || errorMessage.includes('403');
-
-      if (isPermissionError) {
-        throw new Error(
-          `Firebase offload upload failed: permission denied for temp uploads. Verify Storage rules allow read/create/update on temp/*, and check App Check/auth enforcement settings. Original error: ${errorMessage}`,
-        );
-      }
-
-      throw new Error(`Firebase offload upload failed: ${errorMessage}`);
-    }
-  }
-
   /**
-   * Upload file to Firebase offload storage.
+   * Upload directly from the browser to private Cloudflare R2.
+   * The signed GET URL is passed to the existing Python Firebase-named
+   * endpoints through the legacy firebase_url form field.
    */
   async uploadToOffload(audioFile: File): Promise<string> {
-    return this.uploadToFirebase(audioFile);
+    if (audioFile.size <= 0 || audioFile.size > this.MAX_OFFLOAD_BYTES) {
+      throw new Error(`Maximum audio file size is 50 MB (received ${this.getFileSizeString(audioFile.size)}).`);
+    }
+
+    const contentType = audioFile.type || 'audio/mpeg';
+    const appCheckToken = await getAppCheckTokenForApi();
+    const headers: HeadersInit = { 'Content-Type': 'application/json' };
+    if (appCheckToken) headers['X-Firebase-AppCheck'] = appCheckToken;
+
+    const prepareResponse = await fetch('/api/storage/r2-upload-url', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        sizeBytes: audioFile.size,
+        contentType,
+        filename: audioFile.name,
+      }),
+    });
+
+    const prepared = await prepareResponse.json().catch(() => ({}));
+    if (!prepareResponse.ok || !prepared.uploadUrl || !prepared.offloadUrl) {
+      throw new Error(prepared.error || `Could not prepare R2 upload (${prepareResponse.status}).`);
+    }
+
+    const uploadResponse = await fetch(prepared.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': contentType },
+      body: audioFile,
+    });
+
+    if (!uploadResponse.ok) {
+      throw new Error(`R2 upload failed: ${uploadResponse.status} ${uploadResponse.statusText}`);
+    }
+
+    return prepared.offloadUrl as string;
   }
 
   async detectBeatsFromOffloadUrl(

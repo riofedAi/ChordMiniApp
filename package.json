@@ -37,6 +37,8 @@
     "npm": ">=10"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.800.0",
+    "@aws-sdk/s3-request-presigner": "^3.800.0",
     "@distube/ytdl-core": "^4.16.10",
     "@emotion/is-prop-valid": "^1.3.1",
     "@ffmpeg/ffmpeg": "^0.12.15",
