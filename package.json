@@ -13,7 +13,7 @@
     "dev": "next dev --webpack -p 3000",
     "prebuild": "node scripts/prepare-ffmpeg-worker.mjs",
     "build": "node scripts/build.mjs",
-    "start": "next start",
+    "start": "node .next/standalone/server.js",
     "lint": "eslint src --ext .ts,.tsx,.js,.jsx",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "test:unit": "jest __tests__/unit",

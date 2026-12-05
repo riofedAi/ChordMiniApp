@@ -95,7 +95,11 @@ const nextConfig = {
   },
 
   // Server-only packages that should not be bundled (stabilized in Next.js 16)
-  serverExternalPackages: ['@music.ai/sdk'],
+  serverExternalPackages: [
+  '@music.ai/sdk',
+  '@aws-sdk/client-s3',
+  '@aws-sdk/s3-request-presigner',
+],
 
   // Output file tracing excludes (stabilized in Next.js 16)
   outputFileTracingExcludes: Object.fromEntries(
