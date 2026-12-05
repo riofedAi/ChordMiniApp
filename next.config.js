@@ -104,6 +104,7 @@ const nextConfig = {
 
   // Experimental features
   experimental: {
+    cpus: 2,
     optimizePackageImports: [
       'firebase',
       '@firebase/app',
