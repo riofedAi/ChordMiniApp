@@ -1,0 +1,1128 @@
+diff --git a/next.config.js b/next.config.js
+index 2669f6e..5351001 100644
+--- a/next.config.js
++++ b/next.config.js
+@@ -33,6 +33,7 @@ const connectSrcValues = Array.from(new Set([
+   'https://unpkg.com',
+   'https://*.vocalremover.org',
+   'https://*.workers.dev',
++  'https://*.r2.cloudflarestorage.com',
+   'https://dltkk.to',
+ ]));
+ 
+diff --git a/package-lock.json b/package-lock.json
+index 75169b7..7f22403 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,6 +8,8 @@
+       "name": "chord-mini-app",
+       "version": "0.6.5",
+       "dependencies": {
++        "@aws-sdk/client-s3": "^3.800.0",
++        "@aws-sdk/s3-request-presigner": "^3.800.0",
+         "@distube/ytdl-core": "^4.16.10",
+         "@emotion/is-prop-valid": "^1.3.1",
+         "@ffmpeg/ffmpeg": "^0.12.15",
+@@ -143,6 +145,331 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/@aws-sdk/checksums": {
++      "version": "3.1002.8",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/checksums/-/checksums-3.1002.8.tgz",
++      "integrity": "sha512-ZyhZXsDqSDjJaOeg5w22mjeJK0bb9W2zWURxyDBCBxO1IoaAmKfZtbldEsjZn4TdCYojcfTP2Ei/4gBmma9RzA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/client-s3": {
++      "version": "3.1185.0",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/client-s3/-/client-s3-3.1185.0.tgz",
++      "integrity": "sha512-bKxPVMUeCJjCp6laUWj31+cczGKNwSOOZ9Nmdcw5bkLRVo9nQ6XhLBNpypfgBIbF//Eta9xj9xQVKTNjRhF5Hw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/checksums": "^3.1002.8",
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/credential-provider-node": "^3.972.101",
++        "@aws-sdk/middleware-sdk-s3": "^3.972.93",
++        "@aws-sdk/signature-v4-multi-region": "^3.996.53",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/fetch-http-handler": "^5.8.1",
++        "@smithy/node-http-handler": "^4.14.2",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/core": {
++      "version": "3.981.3",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/core/-/core-3.981.3.tgz",
++      "integrity": "sha512-lJO8Trx8KKaI6Q75Zl1tvi/HcCtVCJOse1OJ3pZJGu5U0Ud73ATw++5ZfExfBJTNlkhu0UspaF6jbkT9ueeTdQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/types": "^3.975.2",
++        "@aws-sdk/xml-builder": "^3.972.44",
++        "@aws/lambda-invoke-store": "^0.3.0",
++        "@smithy/core": "^3.42.0",
++        "@smithy/signature-v4": "^5.7.6",
++        "@smithy/types": "^4.21.0",
++        "bowser": "^2.11.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/credential-provider-env": {
++      "version": "3.972.87",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/credential-provider-env/-/credential-provider-env-3.972.87.tgz",
++      "integrity": "sha512-pNJu3e53eT3qE52CXQdWioYOOvc0GH/CaRMYTPPg9cayIVeEBnYpwcb6zuWgl6f17S+mwOSTjZW+9WiNUOsTvg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/credential-provider-http": {
++      "version": "3.972.90",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/credential-provider-http/-/credential-provider-http-3.972.90.tgz",
++      "integrity": "sha512-/LPa/r97SuTV7rmNn1T9oJAOlqi/okigvNp5I5S0LTHlJD6JSbG6tCev8ICew8HyzardwuHSOygXxDWDLLoLLQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/fetch-http-handler": "^5.8.1",
++        "@smithy/node-http-handler": "^4.14.2",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/credential-provider-ini": {
++      "version": "3.973.34",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/credential-provider-ini/-/credential-provider-ini-3.973.34.tgz",
++      "integrity": "sha512-iB8gL3WvUMv9YVWedFTYPeDJGfOJL21lQ8ZKUe4F/j/crD0XSq6lyRHt7mFQVfesQU+cA1f/Y1YleBq5q8rHeQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/credential-provider-env": "^3.972.87",
++        "@aws-sdk/credential-provider-http": "^3.972.90",
++        "@aws-sdk/credential-provider-login": "^3.972.95",
++        "@aws-sdk/credential-provider-process": "^3.972.87",
++        "@aws-sdk/credential-provider-sso": "^3.973.31",
++        "@aws-sdk/credential-provider-web-identity": "^3.972.93",
++        "@aws-sdk/nested-clients": "^3.998.6",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/credential-provider-imds": "^4.6.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/credential-provider-login": {
++      "version": "3.972.95",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/credential-provider-login/-/credential-provider-login-3.972.95.tgz",
++      "integrity": "sha512-gD5ngHIHqFNjvNg/XHQoy1NHGgIELsGnMYvzs2QCmp4ngQ030hu6sGPRFrtXqophyde4TshHfzN+RF5WoUguYA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/nested-clients": "^3.998.6",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/credential-provider-node": {
++      "version": "3.972.101",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/credential-provider-node/-/credential-provider-node-3.972.101.tgz",
++      "integrity": "sha512-dYlRb0q3I8o8MUkU1t5RW6zJh4IHXmOT/swLkHEKOQPgufAqVIKLSMNMkD4pIejnXmBbbnaezT4AC9RjRlP+nQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/credential-provider-env": "^3.972.87",
++        "@aws-sdk/credential-provider-http": "^3.972.90",
++        "@aws-sdk/credential-provider-ini": "^3.973.34",
++        "@aws-sdk/credential-provider-process": "^3.972.87",
++        "@aws-sdk/credential-provider-sso": "^3.973.31",
++        "@aws-sdk/credential-provider-web-identity": "^3.972.93",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/credential-provider-imds": "^4.6.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/credential-provider-process": {
++      "version": "3.972.87",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/credential-provider-process/-/credential-provider-process-3.972.87.tgz",
++      "integrity": "sha512-TTZ7LLiX5Rytc7N/vulzIoPBEcDxWZQxbo2Ij+GKl0SBjedAFCEtz4rytIsWonW7rk5vmHA0bEYkBFDI2GXcRg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/credential-provider-sso": {
++      "version": "3.973.31",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/credential-provider-sso/-/credential-provider-sso-3.973.31.tgz",
++      "integrity": "sha512-S81T7/nz97/umklJnIBmfIkidSeSaCnKPt9gu9/hlMk32irizjkdIXjkYlxE7kKDHKF5C3CZW6KoBLJqGnE4ag==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/nested-clients": "^3.998.6",
++        "@aws-sdk/token-providers": "3.1185.0",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/credential-provider-web-identity": {
++      "version": "3.972.93",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/credential-provider-web-identity/-/credential-provider-web-identity-3.972.93.tgz",
++      "integrity": "sha512-77+EJoxk3zV3osIHq3jpMDdwnqlx24xuT2GQ+QPYaudRekXcQ6tdJho4E93eLDig0DTyXtzGxK+3HrOYXN4Y5w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/nested-clients": "^3.998.6",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/middleware-sdk-s3": {
++      "version": "3.972.93",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/middleware-sdk-s3/-/middleware-sdk-s3-3.972.93.tgz",
++      "integrity": "sha512-9vyucsc8JyOGezLAlaD2ylqADBqKTk6L9xgZpKxWonepXSYnn1PxblM1+z16YAbxtPJp4xjbteyXBBH5Y1CxEA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/signature-v4-multi-region": "^3.996.53",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/nested-clients": {
++      "version": "3.998.6",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/nested-clients/-/nested-clients-3.998.6.tgz",
++      "integrity": "sha512-e9lyMp9sAlqvgrg6MAx01f0ydpVeXNAKFVLFnnX6yqj9PF2QhHv9kSFilJBKDUD++qJITCMl7MohN98FbOjPRQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/signature-v4-multi-region": "^3.996.53",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/fetch-http-handler": "^5.8.1",
++        "@smithy/node-http-handler": "^4.14.2",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/s3-request-presigner": {
++      "version": "3.1185.0",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/s3-request-presigner/-/s3-request-presigner-3.1185.0.tgz",
++      "integrity": "sha512-LyVrjja/b3X9/s7V2S8rtDvxPUebox7WQnrPdhM2snKf4nYlQ9EOq/Z8nkAlGMj98BOtCVX4n+DxxDQSB0G1mQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/signature-v4-multi-region": "^3.996.53",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/signature-v4-multi-region": {
++      "version": "3.996.53",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/signature-v4-multi-region/-/signature-v4-multi-region-3.996.53.tgz",
++      "integrity": "sha512-Qsy2NibCVCoacZk3thQzWJ9OIsec64cCRhH+6vO/ugqty71Km/w+vnqX4dcJzj6ExaTmE4C1t6qei8Xg6I0W7w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/signature-v4": "^5.7.6",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/token-providers": {
++      "version": "3.1185.0",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/token-providers/-/token-providers-3.1185.0.tgz",
++      "integrity": "sha512-9fVb5fMD/AFPbI/SKmC4hkt7JtjAvLPrx8GyUOz3x2Zth4rROGdABE4YID4RMEWBjL5yrxdTohXFwrSt6OvrAw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@aws-sdk/core": "^3.981.3",
++        "@aws-sdk/nested-clients": "^3.998.6",
++        "@aws-sdk/types": "^3.975.2",
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/types": {
++      "version": "3.975.2",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/types/-/types-3.975.2.tgz",
++      "integrity": "sha512-i5x3rnVFwM3ILVRDwCYDEFME/ij1peaqXyS0QiQprTMlUSkjIDp/YQ54KvUkKSjowovJstHVkqafog25RzfTTg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws-sdk/xml-builder": {
++      "version": "3.972.44",
++      "resolved": "https://registry.npmjs.org/@aws-sdk/xml-builder/-/xml-builder-3.972.44.tgz",
++      "integrity": "sha512-X3QR1tGXXyvaN3KXkFK+B6w9z26E7aiZsqleqCI6jY9g2Byajrindz8ogVvpfgsrBbmM5myvaWZmFSbtIImBIQ==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
++    "node_modules/@aws/lambda-invoke-store": {
++      "version": "0.3.0",
++      "resolved": "https://registry.npmjs.org/@aws/lambda-invoke-store/-/lambda-invoke-store-0.3.0.tgz",
++      "integrity": "sha512-sl4Bm6yiMNYrZKkqqDFWN0UfnWhlS8ivKxrYl+6t0gCLrqr8y3B2IqZZbFRkfaVVp7C/baApyh71P+LeE1A2sQ==",
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
+     "node_modules/@babel/code-frame": {
+       "version": "7.29.7",
+       "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz",
+@@ -10128,6 +10455,87 @@
+         "@sinonjs/commons": "^3.0.1"
+       }
+     },
++    "node_modules/@smithy/core": {
++      "version": "3.42.0",
++      "resolved": "https://registry.npmjs.org/@smithy/core/-/core-3.42.0.tgz",
++      "integrity": "sha512-qyh3zXvxCWOLWa6cyQEsyEDDIwUoBExz6cp5Aj2LOwbO3mgrFB8POL0wggbCXRrUt7gRDkgmVH3w2TP/UBiuFA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@smithy/credential-provider-imds": {
++      "version": "4.6.0",
++      "resolved": "https://registry.npmjs.org/@smithy/credential-provider-imds/-/credential-provider-imds-4.6.0.tgz",
++      "integrity": "sha512-cqIzl6UkKl2O/KvGhO0Ebgq72POAsYp6n65n5Zh2CtCCcCaMsaG0D8f58j0uI/M7YlYn9Lplc6e/jtQzCc/bOA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@smithy/fetch-http-handler": {
++      "version": "5.8.1",
++      "resolved": "https://registry.npmjs.org/@smithy/fetch-http-handler/-/fetch-http-handler-5.8.1.tgz",
++      "integrity": "sha512-h8BdMUrUBhMhMaeK7QqAdINRZezCGuYOCpcOZZ1ewxbHST9rdTd09xwNpvLTYfzDRehxQiReK4SKbdYZxBA+ew==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@smithy/core": "^3.39.0",
++        "@smithy/types": "^4.20.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@smithy/node-http-handler": {
++      "version": "4.14.2",
++      "resolved": "https://registry.npmjs.org/@smithy/node-http-handler/-/node-http-handler-4.14.2.tgz",
++      "integrity": "sha512-i1uORV1v3qBqP43ayRKzIdm1q5x14tf8N4Dd06/QUX1Szm6VxHMrTsu20X5E63UFsaNZCRjI4SXG0jDmqYa+3w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@smithy/core": "^3.39.0",
++        "@smithy/types": "^4.20.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@smithy/signature-v4": {
++      "version": "5.7.6",
++      "resolved": "https://registry.npmjs.org/@smithy/signature-v4/-/signature-v4-5.7.6.tgz",
++      "integrity": "sha512-pUD4rYByPT0JzealoFbIO5XkyeJxYjrXCjMAdKL16pOKH4aVIY3PnD3RUfWrHv0/NLxQDV4r/uS6RVDdB3sANw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@smithy/core": "^3.42.0",
++        "@smithy/types": "^4.21.0",
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
++    "node_modules/@smithy/types": {
++      "version": "4.21.0",
++      "resolved": "https://registry.npmjs.org/@smithy/types/-/types-4.21.0.tgz",
++      "integrity": "sha512-4zXqqxCPZFUQ5ByaqaCrMCiaKo2aJ7df05sVEy+hdWMtDzNXIkPoy8S0ZpgYZSrBAii/3YtLAAkfq92lNeEd0g==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "tslib": "^2.6.2"
++      },
++      "engines": {
++        "node": ">=18.0.0"
++      }
++    },
+     "node_modules/@swc/helpers": {
+       "version": "0.5.18",
+       "resolved": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.18.tgz",
+@@ -11987,6 +12395,12 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/bowser": {
++      "version": "2.15.1",
++      "resolved": "https://registry.npmjs.org/bowser/-/bowser-2.15.1.tgz",
++      "integrity": "sha512-ma47ABeUiTsmG4McKDtGCgQSiTCatM97Mlbn13K42N1kPSFE14oN3WFMjtyL4KubhGvQTqYheKl4Qx2bJtMXLQ==",
++      "license": "MIT"
++    },
+     "node_modules/brace-expansion": {
+       "version": "5.0.8",
+       "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.8.tgz",
+diff --git a/package.json b/package.json
+index 0e07a41..5e09394 100644
+--- a/package.json
++++ b/package.json
+@@ -37,6 +37,8 @@
+     "npm": ">=10"
+   },
+   "dependencies": {
++    "@aws-sdk/client-s3": "^3.800.0",
++    "@aws-sdk/s3-request-presigner": "^3.800.0",
+     "@distube/ytdl-core": "^4.16.10",
+     "@emotion/is-prop-valid": "^1.3.1",
+     "@ffmpeg/ffmpeg": "^0.12.15",
+diff --git a/python_backend/blueprints/beats/routes.py b/python_backend/blueprints/beats/routes.py
+index 5ad124b..1d0ecbf 100644
+--- a/python_backend/blueprints/beats/routes.py
++++ b/python_backend/blueprints/beats/routes.py
+@@ -18,7 +18,7 @@ from .validators import (
+     validate_file_size
+ )
+ from services.audio.tempfiles import temporary_file
+-from utils.logging import log_info, log_error, log_debug
++from utils.logging import log_info, log_error, log_debug, log_warning
+ 
+ # Create blueprint
+ beats_bp = Blueprint('beats', __name__)
+@@ -28,12 +28,26 @@ config = get_config()
+ 
+ 
+ def _download_remote_audio_to_temp_path(file_url: str, temp_path: str, timeout_seconds: int = 300) -> None:
+-    """Stream a remote audio file into a temporary path."""
++    """Stream a trusted remote audio file, enforcing the 50 MB offload limit."""
++    max_bytes = 50 * 1024 * 1024
+     with requests.get(file_url, stream=True, timeout=(30, timeout_seconds)) as response:
+         response.raise_for_status()
++        content_length = response.headers.get("Content-Length")
++        if content_length:
++            try:
++                declared_bytes = int(content_length)
++            except ValueError:
++                log_warning(f"Ignoring malformed Content-Length header: {content_length!r}")
++            else:
++                if declared_bytes > max_bytes:
++                    raise ValueError("Remote audio exceeds the 50 MB limit.")
++        downloaded = 0
+         with open(temp_path, 'wb') as file_handle:
+             for chunk in response.iter_content(chunk_size=1024 * 1024):
+                 if chunk:
++                    downloaded += len(chunk)
++                    if downloaded > max_bytes:
++                        raise ValueError("Remote audio exceeds the 50 MB limit.")
+                     file_handle.write(chunk)
+ 
+ 
+@@ -170,6 +184,14 @@ def detect_beats_firebase():
+                 "error": f"Failed to download file from Firebase: {str(e)}"
+             }), 400
+ 
++    except ValueError as e:
++        error_msg = str(e) or "Remote audio exceeds the 50 MB limit."
++        log_error(error_msg)
++        return jsonify({
++            "success": False,
++            "error": error_msg
++        }), 413
++
+     except Exception as e:
+         log_error(f"Unexpected error in detect_beats_firebase: {e}")
+         log_error(traceback.format_exc())
+@@ -518,4 +540,4 @@ def test_dbn_isolation():
+             "success": False,
+             "error": str(e),
+             "traceback": traceback.format_exc()
+-        }), 500
+\ No newline at end of file
++        }), 500
+diff --git a/python_backend/blueprints/beats/validators.py b/python_backend/blueprints/beats/validators.py
+index 0fd6987..6798695 100644
+--- a/python_backend/blueprints/beats/validators.py
++++ b/python_backend/blueprints/beats/validators.py
+@@ -8,6 +8,7 @@ including file validation, parameter validation, and error handling.
+ from typing import Tuple, Optional, Dict, Any
+ from flask import request
+ from werkzeug.datastructures import FileStorage
++from utils.offload_storage import is_allowed_offload_url
+ 
+ 
+ def validate_beat_detection_request() -> Tuple[bool, Optional[str], Optional[FileStorage], Dict[str, Any]]:
+@@ -61,10 +62,12 @@ def validate_firebase_beat_detection_request() -> Tuple[bool, Optional[str], Dic
+         - Optional[str]: Error message if validation failed
+         - Dict[str, Any]: Validated parameters
+     """
+-    # Check for Firebase URL
++    # Accept legacy Firebase URLs and signed URLs from our configured R2 account.
+     firebase_url = request.form.get('firebase_url')
+     if not firebase_url:
+-        return False, "No Firebase URL provided", {}
++        return False, "No remote storage URL provided", {}
++    if not is_allowed_offload_url(firebase_url):
++        return False, "Invalid or unauthorized remote storage URL", {}
+ 
+     # Validate detector parameter
+     detector = request.form.get('detector', 'auto').lower()
+@@ -138,4 +141,4 @@ def validate_file_size(file: FileStorage, detector: str, force: bool) -> Tuple[b
+             # For auto, suggest alternatives for large files
+             return False, f"File too large ({file_size_mb:.1f}MB > 50MB). Specify detector='madmom' or 'librosa' for larger files, or add 'force=true'."
+ 
+-    return True, None
+\ No newline at end of file
++    return True, None
+diff --git a/python_backend/blueprints/chords/routes.py b/python_backend/blueprints/chords/routes.py
+index 76f852a..795dc87 100644
+--- a/python_backend/blueprints/chords/routes.py
++++ b/python_backend/blueprints/chords/routes.py
+@@ -12,7 +12,7 @@ import requests
+ from flask import Blueprint, request, jsonify, current_app
+ from config import get_config
+ from extensions import limiter
+-from utils.logging import log_info, log_error, log_debug
++from utils.logging import log_info, log_error, log_debug, log_warning
+ from utils.paths import AUDIO_DIR
+ from services.audio.tempfiles import temporary_file
+ from .validators import (
+@@ -31,12 +31,26 @@ config = get_config()
+ 
+ 
+ def _download_remote_audio_to_temp_path(file_url: str, temp_path: str, timeout_seconds: int = 300) -> None:
+-    """Stream a remote audio file into a temporary path."""
++    """Stream a trusted remote audio file, enforcing the 50 MB offload limit."""
++    max_bytes = 50 * 1024 * 1024
+     with requests.get(file_url, stream=True, timeout=(30, timeout_seconds)) as response:
+         response.raise_for_status()
++        content_length = response.headers.get("Content-Length")
++        if content_length:
++            try:
++                declared_bytes = int(content_length)
++            except ValueError:
++                log_warning(f"Ignoring malformed Content-Length header: {content_length!r}")
++            else:
++                if declared_bytes > max_bytes:
++                    raise ValueError("Remote audio exceeds the 50 MB limit.")
++        downloaded = 0
+         with open(temp_path, 'wb') as file_handle:
+             for chunk in response.iter_content(chunk_size=1024 * 1024):
+                 if chunk:
++                    downloaded += len(chunk)
++                    if downloaded > max_bytes:
++                        raise ValueError("Remote audio exceeds the 50 MB limit.")
+                     file_handle.write(chunk)
+ 
+ 
+@@ -200,6 +214,10 @@ def recognize_chords_firebase():
+         error_msg = f"Failed to download file from Firebase Storage: {str(e)}"
+         log_error(error_msg)
+         return jsonify({"error": error_msg}), 400
++    except ValueError as e:
++        error_msg = str(e) or "Remote audio exceeds the 50 MB limit."
++        log_error(error_msg)
++        return jsonify({"error": error_msg}), 413
+     except Exception as e:
+         error_msg = f"Firebase chord recognition error: {str(e)}"
+         log_error(error_msg)
+@@ -437,4 +455,4 @@ def test_all_chord_models():
+             "success": False,
+             "error": error_msg,
+             "traceback": traceback.format_exc() if not config.PRODUCTION_MODE else None
+-        }), 500
+\ No newline at end of file
++        }), 500
+diff --git a/python_backend/blueprints/chords/validators.py b/python_backend/blueprints/chords/validators.py
+index f38d027..5b5ccc7 100644
+--- a/python_backend/blueprints/chords/validators.py
++++ b/python_backend/blueprints/chords/validators.py
+@@ -9,6 +9,7 @@ from typing import Tuple, Optional, Dict, Any
+ from flask import request
+ from werkzeug.datastructures import FileStorage
+ from utils.chord_mappings import get_supported_chord_dicts, get_default_chord_dict
++from utils.offload_storage import is_allowed_offload_url
+ 
+ 
+ def validate_chord_recognition_request() -> Tuple[bool, Optional[str], Optional[FileStorage], Dict[str, Any]]:
+@@ -90,14 +91,13 @@ def validate_firebase_chord_recognition_request() -> Tuple[bool, Optional[str],
+         - Optional[str]: Error message if validation failed
+         - Dict[str, Any]: Validated parameters
+     """
+-    # Check for Firebase URL
++    # Keep the legacy form field name while accepting Firebase and signed R2 URLs.
+     firebase_url = request.form.get('firebase_url')
+     if not firebase_url:
+-        return False, "No Firebase URL provided", {}
++        return False, "No remote storage URL provided", {}
+ 
+-    # Validate Firebase URL
+-    if 'firebasestorage.googleapis.com' not in firebase_url and 'storage.googleapis.com' not in firebase_url:
+-        return False, "Invalid Firebase Storage URL", {}
++    if not is_allowed_offload_url(firebase_url):
++        return False, "Invalid or unauthorized remote storage URL", {}
+ 
+     # Validate detector parameter
+     detector = request.form.get('detector', 'auto').lower()
+@@ -251,4 +251,4 @@ def get_detector_display_name(detector: str) -> str:
+         'btc-pl': 'BTC PL (Pseudo-Label)',
+         'auto': 'Auto Selection'
+     }
+-    return display_names.get(detector, detector)
+\ No newline at end of file
++    return display_names.get(detector, detector)
+diff --git a/python_backend/utils/offload_storage.py b/python_backend/utils/offload_storage.py
+new file mode 100644
+index 0000000..625c8dd
+--- /dev/null
++++ b/python_backend/utils/offload_storage.py
+@@ -0,0 +1,35 @@
++"""Strict allowlist validation for temporary Firebase and Cloudflare R2 URLs."""
++
++import os
++from urllib.parse import parse_qs, urlsplit
++
++
++def is_allowed_offload_url(value: str) -> bool:
++    if not isinstance(value, str) or not value:
++        return False
++
++    try:
++        parsed = urlsplit(value)
++    except ValueError:
++        return False
++
++    if parsed.scheme != "https" or not parsed.hostname:
++        return False
++
++    if parsed.hostname in {"firebasestorage.googleapis.com", "storage.googleapis.com"}:
++        return True
++
++    account_id = os.getenv("R2_ACCOUNT_ID", "").strip()
++    bucket = os.getenv("R2_BUCKET", "").strip()
++    expected_host = f"{account_id}.r2.cloudflarestorage.com" if account_id else ""
++    if not expected_host or parsed.hostname != expected_host or not bucket:
++        return False
++
++    path_parts = [part for part in parsed.path.split("/") if part]
++    query = parse_qs(parsed.query)
++    return (
++        len(path_parts) >= 2
++        and path_parts[0] == bucket
++        and bool(query.get("X-Amz-Signature"))
++        and bool(query.get("X-Amz-Credential"))
++    )
+diff --git a/src/app/api/offload/delete/route.ts b/src/app/api/offload/delete/route.ts
+index 7fbc1fb..ff8bec0 100644
+--- a/src/app/api/offload/delete/route.ts
++++ b/src/app/api/offload/delete/route.ts
+@@ -30,12 +30,14 @@ export async function POST(request: NextRequest) {
+     console.log(`🗑️ Deleting offload file: ${url.substring(0, 100)}...`);
+     const deletion = await deleteOffloadUrl(url);
+ 
+-    console.log(`✅ Offload file deleted successfully (provider=${deletion.provider}, alreadyDeleted=${deletion.alreadyDeleted === true})`);
++    const retainedForLifecycle = deletion.retainedForLifecycle === true;
++    console.log(`✅ Offload file cleanup done (provider=${deletion.provider}, alreadyDeleted=${deletion.alreadyDeleted === true}, retainedForLifecycle=${retainedForLifecycle})`);
+ 
+     return NextResponse.json({
+       success: true,
+       provider: deletion.provider,
+       alreadyDeleted: deletion.alreadyDeleted === true,
++      retainedForLifecycle,
+     });
+   } catch (error) {
+     const errorMessage = error instanceof Error ? error.message : String(error);
+diff --git a/src/app/api/storage/r2-upload-url/route.ts b/src/app/api/storage/r2-upload-url/route.ts
+new file mode 100644
+index 0000000..75a2d7c
+--- /dev/null
++++ b/src/app/api/storage/r2-upload-url/route.ts
+@@ -0,0 +1,45 @@
++import { NextRequest, NextResponse } from 'next/server';
++import { verifyAppCheckRequest } from '@/utils/serverAppCheck';
++import { createR2AudioUpload } from '@/services/storage/r2StorageService';
++
++export const runtime = 'nodejs';
++
++const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
++
++export async function POST(request: NextRequest) {
++  const appCheck = await verifyAppCheckRequest(request);
++  if (!appCheck.ok) {
++    return NextResponse.json(
++      { success: false, error: appCheck.error },
++      { status: appCheck.status || 403 },
++    );
++  }
++
++  let body: { sizeBytes?: unknown; contentType?: unknown; filename?: unknown };
++  try {
++    body = await request.json();
++  } catch {
++    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
++  }
++
++  const sizeBytes = Number(body.sizeBytes);
++  const contentType = typeof body.contentType === 'string' && body.contentType.startsWith('audio/')
++    ? body.contentType
++    : 'audio/mpeg';
++  const filename = typeof body.filename === 'string' ? body.filename.slice(0, 180) : 'audio';
++
++  if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > MAX_AUDIO_BYTES) {
++    return NextResponse.json({ error: 'Maximum audio upload size is 50 MB.' }, { status: 413 });
++  }
++
++  try {
++    const result = await createR2AudioUpload(sizeBytes, contentType, filename);
++    return NextResponse.json({ success: true, provider: 'r2', ...result });
++  } catch (error) {
++    console.error('R2 upload URL generation failed:', error);
++    return NextResponse.json(
++      { error: error instanceof Error ? error.message : 'Unable to prepare R2 upload.' },
++      { status: 500 },
++    );
++  }
++}
+diff --git a/src/services/storage/offloadCleanupService.ts b/src/services/storage/offloadCleanupService.ts
+index b8d01b3..d4f6186 100644
+--- a/src/services/storage/offloadCleanupService.ts
++++ b/src/services/storage/offloadCleanupService.ts
+@@ -141,8 +141,9 @@ async function deleteFirebaseStorageUrl(url: string): Promise<{ success: boolean
+ 
+ export interface OffloadDeletionResult {
+   success: boolean;
+-  provider: 'firebase';
++  provider: 'firebase' | 'r2';
+   alreadyDeleted?: boolean;
++  retainedForLifecycle?: boolean;
+ }
+ 
+ /**
+@@ -151,10 +152,16 @@ export interface OffloadDeletionResult {
+ export async function deleteOffloadUrl(url: string): Promise<OffloadDeletionResult> {
+   const provider = getOffloadStorageProvider(url);
+ 
+-  if (!provider || provider !== 'firebase') {
++  if (!provider) {
+     throw new Error('Unsupported storage URL provider');
+   }
+ 
++  // R2 temporary objects are intentionally retained for re-analysis.
++  // Cloudflare R2 Lifecycle expires the temp/ prefix after one day.
++  if (provider === 'r2') {
++    return { success: true, provider: 'r2', retainedForLifecycle: true };
++  }
++
+   const firebaseResult = await deleteFirebaseStorageUrl(url);
+   return {
+     success: firebaseResult.success,
+diff --git a/src/services/storage/offloadUploadService.ts b/src/services/storage/offloadUploadService.ts
+index 92052c5..98116c3 100644
+--- a/src/services/storage/offloadUploadService.ts
++++ b/src/services/storage/offloadUploadService.ts
+@@ -1,5 +1,5 @@
+ /**
+- * Firebase Offload Upload Service
++ * Temporary audio offload service (Cloudflare R2 primary, Firebase compatible).
+  *
+  * Handles large-file offloading to Firebase Storage so requests avoid the
+  * serverless multipart body limit.
+@@ -18,7 +18,7 @@ export interface OffloadUploadResult {
+ }
+ 
+ class OffloadUploadService {
+-  private readonly FIREBASE_OFFLOAD_PREFIX = 'temp';
++  private readonly MAX_OFFLOAD_BYTES = 50 * 1024 * 1024;
+ 
+   /**
+    * Check if we are running in localhost development mode.
+@@ -34,21 +34,13 @@ class OffloadUploadService {
+     return typeof window === 'undefined';
+   }
+ 
+-  private isFirebaseConfigured(): boolean {
+-    if (typeof window !== 'undefined') {
+-      return true;
+-    }
+-
+-    return !!(
+-      typeof process !== 'undefined'
+-      && process.env
+-      && (process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || process.env.FIREBASE_STORAGE_BUCKET)
+-    );
+-  }
+-
+   /**
+    * Production should always offload in browser contexts.
+    * Local development stays on direct multipart uploads.
++   *
++   * Offload uploads go to Cloudflare R2 through the signed-URL API and do not
++   * depend on the Firebase Storage configuration, which remains the
++   * compatibility provider for previously uploaded files only.
+    */
+   shouldUseOffloadUpload(fileSize?: number): boolean {
+     if (this.isLocalhostDevelopment()) {
+@@ -61,22 +53,18 @@ class OffloadUploadService {
+       return false;
+     }
+ 
+-    const isConfigured = this.isFirebaseConfigured();
+-
+-    if (!isConfigured) {
+-      console.warn(
+-        `⚠️ Firebase offload is unavailable for production audio analysis${typeof fileSize === 'number' ? ` (file=${this.getFileSizeString(fileSize)})` : ''}`,
+-      );
++    if (typeof fileSize === 'number') {
++      console.debug(`Offload upload selected for ${this.getFileSizeString(fileSize)} file (R2 provider)`);
+     }
+ 
+-    return isConfigured;
++    return true;
+   }
+ 
+   /**
+-   * Check whether Firebase offload upload is available.
++   * Check whether the offload upload path is available.
+    */
+   isOffloadUploadAvailable(): boolean {
+-    return this.isFirebaseConfigured();
++    return !this.isServerSide();
+   }
+ 
+   /**
+@@ -146,69 +134,47 @@ class OffloadUploadService {
+     }
+   }
+ 
+-  private async uploadToFirebase(audioFile: File): Promise<string> {
+-    try {
+-      if (audioFile.size > 100 * 1024 * 1024) {
+-        throw new Error(`File too large for Firebase offload (${this.getFileSizeString(audioFile.size)}). Maximum allowed size is 100MB.`);
+-      }
+-
+-      const {
+-        getDownloadURL,
+-        ref,
+-        uploadBytesResumable,
+-      } = await import('firebase/storage');
+-      const { getStorageInstance, ensureAuthReady } = await import('@/config/firebase');
+-
+-      // Best effort auth warmup: this avoids first-request races on projects
+-      // whose rules require auth for temp writes.
+-      const authReady = await ensureAuthReady(15000).catch(() => false);
+-      if (!authReady) {
+-        console.warn('⚠️ Firebase auth was not ready before offload upload; continuing with current rules.');
+-      }
+-
+-      const storage = await getStorageInstance();
++  /**
++   * Upload directly from the browser to private Cloudflare R2.
++   * The signed GET URL is passed to the existing Python Firebase-named
++   * endpoints through the legacy firebase_url form field.
++   */
++  async uploadToOffload(audioFile: File): Promise<string> {
++    if (audioFile.size <= 0 || audioFile.size > this.MAX_OFFLOAD_BYTES) {
++      throw new Error(`Maximum audio file size is 50 MB (received ${this.getFileSizeString(audioFile.size)}).`);
++    }
+ 
+-      const timestamp = Date.now();
+-      const sanitizedName = audioFile.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+-      const storagePath = `${this.FIREBASE_OFFLOAD_PREFIX}/${timestamp}-${sanitizedName}`;
+-      const storageRef = ref(storage, storagePath);
++    const contentType = audioFile.type || 'audio/mpeg';
++    const appCheckToken = await getAppCheckTokenForApi();
++    const headers: HeadersInit = { 'Content-Type': 'application/json' };
++    if (appCheckToken) headers['X-Firebase-AppCheck'] = appCheckToken;
+ 
+-      const uploadTask = uploadBytesResumable(storageRef, audioFile, {
+-        contentType: audioFile.type || 'audio/mpeg',
+-        customMetadata: {
+-          offload: 'true',
+-          cleanup: 'auto',
+-          uploadedAt: new Date().toISOString(),
+-        },
+-      });
++    const prepareResponse = await fetch('/api/storage/r2-upload-url', {
++      method: 'POST',
++      headers,
++      body: JSON.stringify({
++        sizeBytes: audioFile.size,
++        contentType,
++        filename: audioFile.name,
++      }),
++    });
+ 
+-      const snapshot = await new Promise<{ ref: Parameters<typeof getDownloadURL>[0] }>((resolve, reject) => {
+-        uploadTask.on('state_changed', undefined, reject, () => resolve(uploadTask.snapshot));
+-      });
++    const prepared = await prepareResponse.json().catch(() => ({}));
++    if (!prepareResponse.ok || !prepared.uploadUrl || !prepared.offloadUrl) {
++      throw new Error(prepared.error || `Could not prepare R2 upload (${prepareResponse.status}).`);
++    }
+ 
+-      return getDownloadURL(snapshot.ref);
+-    } catch (error) {
+-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+-      const isPermissionError =
+-        errorMessage.includes('storage/unauthorized')
+-        || errorMessage.includes('permission')
+-        || errorMessage.includes('403');
+-
+-      if (isPermissionError) {
+-        throw new Error(
+-          `Firebase offload upload failed: permission denied for temp uploads. Verify Storage rules allow read/create/update on temp/*, and check App Check/auth enforcement settings. Original error: ${errorMessage}`,
+-        );
+-      }
++    const uploadResponse = await fetch(prepared.uploadUrl, {
++      method: 'PUT',
++      headers: { 'Content-Type': contentType },
++      body: audioFile,
++    });
+ 
+-      throw new Error(`Firebase offload upload failed: ${errorMessage}`);
++    if (!uploadResponse.ok) {
++      throw new Error(`R2 upload failed: ${uploadResponse.status} ${uploadResponse.statusText}`);
+     }
+-  }
+ 
+-  /**
+-   * Upload file to Firebase offload storage.
+-   */
+-  async uploadToOffload(audioFile: File): Promise<string> {
+-    return this.uploadToFirebase(audioFile);
++    return prepared.offloadUrl as string;
+   }
+ 
+   async detectBeatsFromOffloadUrl(
+diff --git a/src/services/storage/r2StorageService.ts b/src/services/storage/r2StorageService.ts
+new file mode 100644
+index 0000000..dc51c0b
+--- /dev/null
++++ b/src/services/storage/r2StorageService.ts
+@@ -0,0 +1,79 @@
++import 'server-only';
++
++import { randomUUID } from 'node:crypto';
++import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
++import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
++
++const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
++const PUT_URL_TTL_SECONDS = 15 * 60;
++const GET_URL_TTL_SECONDS = 24 * 60 * 60;
++
++function requiredEnv(name: string): string {
++  const value = process.env[name]?.trim();
++  if (!value) throw new Error(`Missing required environment variable: ${name}`);
++  return value;
++}
++
++function getR2Config() {
++  const accountId = requiredEnv('R2_ACCOUNT_ID');
++  const bucket = requiredEnv('R2_BUCKET');
++  const endpoint = process.env.R2_ENDPOINT?.trim()
++    || `https://${accountId}.r2.cloudflarestorage.com`;
++
++  return {
++    accountId,
++    bucket,
++    client: new S3Client({
++      region: process.env.R2_REGION || 'auto',
++      endpoint,
++      forcePathStyle: true,
++      credentials: {
++        accessKeyId: requiredEnv('R2_ACCESS_KEY_ID'),
++        secretAccessKey: requiredEnv('R2_SECRET_ACCESS_KEY'),
++      },
++      requestChecksumCalculation: 'WHEN_REQUIRED',
++      responseChecksumValidation: 'WHEN_REQUIRED',
++    }),
++  };
++}
++
++function safeExtension(filename: string): string {
++  const extension = filename.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '');
++  return extension && extension.length <= 8 ? `.${extension}` : '.audio';
++}
++
++export async function createR2AudioUpload(sizeBytes: number, contentType: string, filename: string) {
++  if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0 || sizeBytes > MAX_AUDIO_BYTES) {
++    throw new Error('Audio file must be between 1 byte and 50 MB.');
++  }
++
++  if (!contentType.startsWith('audio/')) {
++    throw new Error('Unsupported audio content type.');
++  }
++
++  const { bucket, client } = getR2Config();
++  const key = `temp/${Date.now()}-${randomUUID()}${safeExtension(filename)}`;
++
++  const uploadUrl = await getSignedUrl(
++    client,
++    new PutObjectCommand({
++      Bucket: bucket,
++      Key: key,
++      ContentType: contentType,
++      ContentLength: sizeBytes,
++    }),
++    {
++      expiresIn: PUT_URL_TTL_SECONDS,
++      signableHeaders: new Set(['content-type', 'content-length']),
++    },
++  );
++
++  // This GET URL remains usable for re-analysis during the temporary retention window.
++  const offloadUrl = await getSignedUrl(
++    client,
++    new GetObjectCommand({ Bucket: bucket, Key: key }),
++    { expiresIn: GET_URL_TTL_SECONDS },
++  );
++
++  return { key, uploadUrl, offloadUrl, putExpiresIn: PUT_URL_TTL_SECONDS, getExpiresIn: GET_URL_TTL_SECONDS };
++}
+diff --git a/src/utils/offloadValidation.ts b/src/utils/offloadValidation.ts
+index 5f41ff8..31c660c 100644
+--- a/src/utils/offloadValidation.ts
++++ b/src/utils/offloadValidation.ts
+@@ -10,7 +10,7 @@ const ALLOWED_FIREBASE_STORAGE_HOSTS = [
+   'storage.googleapis.com',
+ ] as const;
+ 
+-export type OffloadStorageProvider = 'firebase';
++export type OffloadStorageProvider = 'firebase' | 'r2';
+ 
+ function hostMatchesAllowlist(hostname: string, allowlist: readonly string[]): boolean {
+   return allowlist.some(
+@@ -23,6 +23,12 @@ function detectProviderFromHostname(hostname: string): OffloadStorageProvider |
+     return 'firebase';
+   }
+ 
++  const accountId = process.env.R2_ACCOUNT_ID?.trim();
++  const expectedR2Host = accountId ? `${accountId}.r2.cloudflarestorage.com` : null;
++  if (expectedR2Host && hostname === expectedR2Host) {
++    return 'r2';
++  }
++
+   return null;
+ }
+ 
+@@ -48,10 +54,20 @@ export function validateOffloadUrl(url: unknown): string {
+     throw new Error('Invalid storage URL format');
+   }
+ 
+-  if (!detectProviderFromHostname(parsed.hostname)) {
++  const provider = detectProviderFromHostname(parsed.hostname);
++  if (!provider) {
+     throw new Error('Invalid storage URL format');
+   }
+ 
++  if (provider === 'r2') {
++    const segments = parsed.pathname.split('/').filter(Boolean);
++    const expectedBucket = process.env.R2_BUCKET?.trim();
++    const hasSignature = parsed.searchParams.has('X-Amz-Signature');
++    if (!expectedBucket || segments[0] !== expectedBucket || !hasSignature) {
++      throw new Error('Invalid or unsigned R2 storage URL');
++    }
++  }
++
+   return url;
+ }
+ 
+@@ -110,4 +126,4 @@ export function parseFirebaseStorageObjectFromUrl(
+   } catch {
+     return null;
+   }
+-}
+\ No newline at end of file
++}
