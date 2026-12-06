@@ -1,4 +1,4 @@
-﻿name: Build Python Backend Image
+name: Build Python Backend Image
 
 on:
   push:
@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Set lowercase image name
         id: image
