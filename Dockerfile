@@ -10,6 +10,7 @@ RUN apk add --no-cache libc6-compat python3 make g++
 
 # Copy package files and npm configuration, install all dependencies (including devDependencies)
 COPY package.json package-lock.json .npmrc ./
+COPY vendor/ ./vendor/
 RUN npm ci --ignore-scripts
 
 # Copy source code

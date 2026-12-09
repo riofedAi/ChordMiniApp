@@ -85,6 +85,7 @@ demo_*.png
 # Development scripts
 scripts/*
 !scripts/prepare-ffmpeg-worker.mjs
+!scripts/build.mjs
 bin/
 
 # Docker files (avoid recursion)
@@ -127,5 +128,6 @@ storybook-static/
 
 # Misc
 *.tgz
+!vendor/
 !vendor/*.tgz
 *.tar.gz
